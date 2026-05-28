@@ -59,3 +59,5 @@ def detalle_tarea(request, id):
     elif request.method == "DELETE":
         tarea.delete()
         return JsonResponse({"mensaje": "Tarea eliminada correctamente"}, status=200)
+    
+    
