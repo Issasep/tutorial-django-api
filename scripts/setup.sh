@@ -1,39 +1,67 @@
 #!/bin/bash
 
-echo "===================================="
-echo "Preparando proyecto"
-echo "===================================="
+clear
 
-# 1. Construir y levantar contenedores
-echo "Levantando Docker..."
+echo "=========================================================="
+echo "           1. VERIFICANDO / DESCARGANDO REPOSITORIO"
+echo "=========================================================="
+
+REPO_NAME="project-backend"
+REPO_URL="https://github.com/No-pain-No-main/project-backend.git"
+
+# Verifica si la carpeta del proyecto ya existe
+if [ -d "$REPO_NAME" ]; then
+    echo "Repositorio encontrado."
+    echo "Actualizando codigo con Git Pull..."
+    cd "$REPO_NAME" || exit
+    git pull origin main
+else
+    echo "Descargando repositorio por primera vez..."
+    git clone "$REPO_URL"
+    cd "$REPO_NAME" || exit
+fi
+
+echo ""
+echo "=========================================================="
+echo "           2. LEVANTANDO CONTENEDORES DOCKER"
+echo "=========================================================="
+
 docker compose up -d --build
 
-# 2. Esperar que PostgreSQL esté listo
-echo "Esperando base de datos..."
+echo "Esperando que PostgreSQL este listo..."
 sleep 10
 
-# 3. Instalar dependencias (por si cambian)
-echo "Instalando dependencias..."
+echo ""
+echo "=========================================================="
+echo "            3. INSTALANDO DEPENDENCIAS"
+echo "=========================================================="
+
 docker exec tutorial_web pip install -r requirements.txt
 
-# 4. Crear migraciones
-echo "Creando migraciones..."
-docker exec tutorial_web python app/manage.py makemigrations
+echo ""
+echo "=========================================================="
+echo "             4. EJECUTANDO MIGRACIONES"
+echo "=========================================================="
 
-# 5. Aplicar migraciones
-echo "Aplicando migraciones..."
+docker exec tutorial_web python app/manage.py makemigrations
 docker exec tutorial_web python app/manage.py migrate
 
-# 6. Ejecutar pruebas básicas
-echo "Ejecutando pruebas..."
-docker exec tutorial_web python app/manage.py test || echo "Sin pruebas definidas todavía"
+echo ""
+echo "=========================================================="
+echo "              5. EJECUTANDO TESTING BASICO"
+echo "=========================================================="
 
-# 7. Mostrar estado
-echo "Estado de contenedores:"
+docker exec tutorial_web python app/manage.py test || echo "Sin pruebas definidas aun"
+
+echo ""
+echo "=========================================================="
+echo "                 6. ESTADO FINAL"
+echo "=========================================================="
+
 docker compose ps
 
-echo "===================================="
+echo ""
+echo "=========================================================="
 echo "Proyecto listo"
-echo "API disponible en:"
-echo "http://localhost:8000/api/"
-echo "===================================="
+echo "API disponible en: http://localhost:8000/api/"
+echo "=========================================================="
