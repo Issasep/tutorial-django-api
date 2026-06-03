@@ -12,5 +12,7 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["python", "app/manage.py", "runserver", "0.0.0.0:8000"]
+WORKDIR /app/tutorial/src/app
+
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
