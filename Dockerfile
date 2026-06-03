@@ -1,7 +1,6 @@
 
 FROM python:3.11-slim
 
-WORKDIR /app
 
 # Copiar e instalar dependencias primero 
 COPY requirements.txt .
